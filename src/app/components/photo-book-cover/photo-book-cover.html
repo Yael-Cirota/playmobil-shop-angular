@@ -1,0 +1,124 @@
+<p-toast />
+
+<div class="cover-page">
+
+  <!-- Header -->
+  <div class="cover-header">
+    <h1>Your Personalized Box Cover</h1>
+    @if (productName) {
+      <p class="subtitle">Creating a cover featuring <strong>{{ productName }}</strong> just for you!</p>
+    }
+  </div>
+
+  <!-- STEP 1: Camera view (shown until photo is captured) -->
+  @if (!capturedImage()) {
+    <p-card styleClass="camera-card">
+      <ng-template #title>
+        <span class="card-title">Take Your Photo</span>
+      </ng-template>
+      <ng-template #subtitle>
+        <span>Look at the camera and smile!</span>
+      </ng-template>
+      <ng-template #content>
+        @if (error()) {
+          <div class="error-banner">
+            <i class="pi pi-exclamation-triangle"></i>
+            {{ error() }}
+            <p-button label="Retry Camera" icon="pi pi-refresh" severity="secondary" size="small"
+              (onClick)="startCamera()" styleClass="retry-btn" />
+          </div>
+        } @else {
+          <div class="video-wrapper">
+            <video #videoEl autoplay playsinline muted class="camera-feed"></video>
+          </div>
+          <canvas #canvasEl class="hidden-canvas"></canvas>
+          <div class="camera-actions">
+            <p-button
+              label="Take Photo"
+              icon="pi pi-camera"
+              size="large"
+              (onClick)="capturePhoto()"
+              styleClass="capture-btn"
+            />
+          </div>
+        }
+      </ng-template>
+    </p-card>
+  }
+
+  <!-- STEP 2: Preview + loading -->
+  @if (capturedImage() && loading()) {
+    <p-card styleClass="preview-card">
+      <ng-template #content>
+        <div class="preview-section">
+          <img [src]="capturedImage()!" alt="Your photo" class="captured-preview" />
+          <div class="loading-section">
+            <p-progressSpinner strokeWidth="4" animationDuration=".8s" />
+            <p class="loading-text">Generating your personalized covers...<br>
+              <small>This usually takes 20–40 seconds</small>
+            </p>
+          </div>
+        </div>
+        <p-button label="Retake Photo" icon="pi pi-arrow-left" severity="secondary"
+          (onClick)="retakePhoto()" styleClass="retake-btn" />
+      </ng-template>
+    </p-card>
+  }
+
+  <!-- STEP 3: Results Galleria -->
+  @if (coverUrls().length > 0) {
+    <div class="results-section">
+      <h2 class="results-title">Choose Your Favorite Cover</h2>
+      <p class="results-subtitle">Tap a cover to see it full screen, then click "Use This Cover"</p>
+
+      <p-galleria
+        [value]="coverUrls()"
+        [(activeIndex)]="activeIndex"
+        [responsiveOptions]="galleriaResponsiveOptions"
+        [numVisible]="3"
+        [circular]="true"
+        [showItemNavigators]="true"
+        [showThumbnails]="true"
+        containerStyleClass="galleria-container"
+      >
+        <ng-template #item let-url>
+          <div class="galleria-item">
+            <img [src]="url" alt="Generated cover" class="cover-image" />
+            <div class="cover-actions">
+              <p-button
+                label="Use This Cover"
+                icon="pi pi-check"
+                size="large"
+                [severity]="selectedCoverUrl() === url ? 'success' : 'primary'"
+                (onClick)="selectCover(url)"
+              />
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #thumbnail let-url>
+          <img [src]="url" alt="Cover thumbnail" class="cover-thumbnail" />
+        </ng-template>
+      </p-galleria>
+
+      <div class="retake-row">
+        <p-button label="Start Over" icon="pi pi-refresh" severity="secondary"
+          (onClick)="retakePhoto()" />
+      </div>
+    </div>
+  }
+
+  <!-- Error after generation attempt -->
+  @if (capturedImage() && !loading() && coverUrls().length === 0 && error()) {
+    <p-card styleClass="error-card">
+      <ng-template #content>
+        <div class="error-banner">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ error() }}
+        </div>
+        <p-button label="Try Again" icon="pi pi-refresh" (onClick)="retakePhoto()" />
+      </ng-template>
+    </p-card>
+  }
+
+</div>

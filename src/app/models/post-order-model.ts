@@ -7,5 +7,5 @@ export class PostOrderModel{
   orderItems: PostOrderItemModel[]=[];
   orderSum: number=0;
   status:OrderStatus='created';
-  orderDate: Date = new Date();
+  orderDate: string = new Date().toISOString().split('T')[0];
 }

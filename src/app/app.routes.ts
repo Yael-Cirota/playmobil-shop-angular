@@ -12,6 +12,7 @@ import { ShowProducts } from './components/show-products/show-products';
 import { ProductDetails } from './components/product-details/product-details';
 import { Cart } from './components/cart/cart';
 import { Checkout } from './components/checkout/checkout';
+import { PhotoBookCover } from './components/photo-book-cover/photo-book-cover';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'show-products', pathMatch: 'full' },
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'product-details/:id', component: ProductDetails },
   { path: 'cart', component: Cart },
   { path: 'checkout', component: Checkout },
+  { path: 'photo-book-cover', component: PhotoBookCover },
   { path: 'products', component: ProductManagement },
   { path: 'orders', component: OrdersManagement },
   { path: 'sign-in', component: SignIn },

@@ -13,7 +13,7 @@ export class UserService {
   users: PostUserModel[] = [];
   private http = inject(HttpClient);
 
-  private baseUrl = 'https://localhost:44313/api';
+    private baseUrl = 'https://localhost:44313/api';
 
   getUserById(userId: number) {
     return this.http.get<UserModel>(`${this.baseUrl}/users/${userId}`);
