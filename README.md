@@ -1,59 +1,150 @@
-# Project
+# Playmobil Shop Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.3.
+Frontend application for a Playmobil e-commerce experience.
 
-## Development server
+## Project Overview
 
-To start a local development server, run:
+This project is a Playmobil shop web app where users can browse products, place orders, and manage account-related flows.
+
+Key capabilities include:
+
+- Product browsing and shopping flow
+- User account and order experience
+- Admin management sections
+- Custom photo book cover generation as an additional feature
+
+## Custom Cover Feature
+
+This app includes an AI cover generation flow:
+
+- User reaches the photo cover page after checkout.
+- The app opens the device camera and captures a portrait.
+- It sends a request to the backend `POST /api/covers/generate` endpoint.
+- It displays returned cover images in a gallery for selection.
+
+## Architecture
+
+The solution is split into two main applications:
+
+- Angular frontend (`playmobil-shop-angular`): UI, routing, user/admin experiences, cart, checkout, and custom cover page.
+- ASP.NET Core backend (`Backend-for-playmobil-shop`): REST APIs, business services, repositories, and database access.
+
+Backend repository:
+
+- https://github.com/Yael-Cirota/Backend-for-playmobil-shop
+
+Frontend architecture:
+
+- Route-based feature areas: product catalog, product details, cart, checkout, account area, admin console, authentication, and photo book cover.
+- Service-based API access layer (for example, cover generation API integration).
+- Component-driven UI with standalone components and PrimeNG widgets.
+
+Backend architecture:
+
+- Controller layer (`ProductsController`, `OrdersController`, `UsersController`, `CategoriesController`, `CoversController`, etc.).
+- Service layer for business logic (`ProductService`, `OrderService`, `UserService`, `CategoryService`, `CoverService`, etc.).
+- Repository layer for persistence (`ProductRepository`, `OrderRepository`, `UserRepository`, `CategoryRepository`, etc.).
+- Entity/DTO separation and EF Core database context (`ApiDBContext`).
+
+High-level system flow:
+
+1. User interacts with Angular routes (browse products, cart, checkout, account/admin actions).
+2. Frontend sends HTTP requests to backend API endpoints.
+3. API controllers validate requests and delegate business logic to services.
+4. Services use repositories to read/write data via EF Core.
+5. Backend returns DTO responses to the frontend.
+6. Frontend updates UI state and renders results.
+
+Cover generation is an optional flow inside this architecture:
+
+1. After checkout, frontend can route to `photo-book-cover` with order/product context.
+2. Frontend sends image data to `POST /api/covers/generate`.
+3. Backend `CoversController` uses `CoverService` to generate personalized covers.
+4. Generated cover results are returned to the frontend gallery.
+
+Architecture diagram:
+
+```text
+[Angular Frontend]
+	Routes + Components + UI State
+	(Catalog, Cart, Checkout, Account, Admin, Cover)
+								|
+								| HTTP (REST)
+								v
+[ASP.NET Core API]
+	Controllers -> Services -> Repositories -> EF Core DbContext -> Database
+								|
+								| DTO responses
+								v
+[Angular Frontend]
+	Rendered pages and user interactions
+```
+
+## Prerequisites
+
+- Node.js 20+
+- npm 10+
+- Angular CLI 21+
+- Running backend API project (`Backend-for-playmobil-shop`)
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+## Configure Backend API URL
+
+The cover service currently uses this base URL:
+
+```ts
+https://localhost:44313/api
+```
+
+If your backend runs on a different URL/port, update it in:
+
+`src/app/services/cover-service.ts`
+
+## Run The App
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+http://localhost:4200/
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Build
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Build output is generated in `dist/`.
 
-## Running unit tests
+## Tests
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Unit tests:
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+End-to-end tests:
 
 ```bash
 ng e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Notes
 
-## Additional Resources
+- Camera permissions are required only for the custom cover feature.
+- The photo cover page expects query params from checkout (`orderId`, `productId`, `productName`, `boxImageUrl`).
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Angular CLI Reference
+
+For detailed Angular CLI commands, see:
+[Angular CLI Overview and Command Reference](https://angular.dev/tools/cli)
