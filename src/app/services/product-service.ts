@@ -1,17 +1,19 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { ProductModel } from '../models/product-model';
 import { CategoryService } from './category-service';
 import { PostProductModel } from '../models/post-product-model';
 import { ProductFilters } from '../models/product-filters';
+import { ImageService } from './image-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
   private http = inject(HttpClient);
-  private baseUrl = 'https://localhost:44313/api';
+  private baseUrl = 'http://localhost:5267/api';
+  private imageService = inject(ImageService);
   srvCategory: CategoryService = inject(CategoryService);
 
   getAllProducts(filters?: ProductFilters): Observable<ProductModel[]> {
@@ -57,11 +59,15 @@ export class ProductService {
     if (filters.sortDirection) {
       params = params.set('orderDirection', filters.sortDirection);
     }
-    return this.http.get<ProductModel[]>(`${this.baseUrl}/products`, { params });
+    return this.http.get<ProductModel[]>(`${this.baseUrl}/products`, { params }).pipe(
+      map((products) => (Array.isArray(products) ? products.map((p) => this.normalizeImageUrl(p)) : []))
+    );
   }
 
   getProductById(productId: number): Observable<ProductModel> {
-    return this.http.get<ProductModel>(`${this.baseUrl}/products/${productId}`);
+    return this.http
+      .get<ProductModel>(`${this.baseUrl}/products/${productId}`)
+      .pipe(map((product) => this.normalizeImageUrl(product)));
   }
 
   deleteProductById(productId: number): Observable<void> {
@@ -77,8 +83,13 @@ export class ProductService {
   }
   uploadImage(formData: FormData) {
   return this.http.post<{ url: string }>(
-    'https://localhost:44313/api/Upload/upload',
+    'http://localhost:5267/api/Upload/upload',
     formData
   );
 }
+
+  private normalizeImageUrl(product: ProductModel): ProductModel {
+    if (!product?.imageUrl) return product;
+    return { ...product, imageUrl: this.imageService.normalizeUrl(product.imageUrl) };
+  }
 }

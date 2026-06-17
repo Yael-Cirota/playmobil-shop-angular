@@ -9,7 +9,7 @@ import { GenerateCoverResponseModel } from '../models/generate-cover-response-mo
 })
 export class CoverService {
   private http = inject(HttpClient);
-  private baseUrl = 'https://localhost:44313/api';
+  private baseUrl = 'http://localhost:5267/api';
 
   generateCovers(request: GenerateCoverRequestModel): Observable<GenerateCoverResponseModel> {
     return this.http.post<GenerateCoverResponseModel>(

@@ -13,6 +13,12 @@
     </div>
   </header>
 
+  <app-chat [isOpen]="chatOpen()" (closeChat)="chatOpen.set(false)" />
+
+  <button class="chat-fab" (click)="chatOpen.set(!chatOpen())" [attr.aria-label]="chatOpen() ? 'Close chat' : 'Open chat'">
+    <i [class]="chatOpen() ? 'pi pi-times' : 'pi pi-comments'"></i>
+  </button>
+
   <section class="content">
     <router-outlet />
   </section>

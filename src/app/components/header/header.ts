@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { SignIn } from '../sign-in/sign-in';
 import { SignUp } from '../sign-up/sign-up';
 import { AccountDetails } from '../account-details/account-details';
@@ -13,10 +13,10 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { Cart } from '../cart/cart';
 import { CartService } from '../../services/cart-service';
-import { computed } from '@angular/core';
+import { Chat } from '../chat/chat';
 @Component({
   selector: 'app-header',
-  imports: [ButtonModule, SignIn, SignUp, AccountDetails, BadgeModule, OverlayBadgeModule, AdminConsole, RouterModule, SplitButtonModule, ToastModule, Cart],
+  imports: [ButtonModule, SignIn, SignUp, AccountDetails, BadgeModule, OverlayBadgeModule, AdminConsole, RouterModule, SplitButtonModule, ToastModule, Cart, Chat],
   templateUrl: './header.html',
   styleUrl: './header.scss',
   providers: [MessageService]
@@ -28,7 +28,7 @@ export class Header {
   router = inject(Router);
   cartService = inject(CartService);
   cartCount = this.cartService.cartCount;
-
+  chatOpen = signal(false);
 
   userName = computed(() => {
   const user = this.authService.getCurrentUser();

@@ -11,7 +11,7 @@ import { OrderStatus } from '../models/orders-model';
 export class OrderService {
   private http = inject(HttpClient);
 
-  private baseUrl = 'https://localhost:44313/api';
+  private baseUrl = 'http://localhost:5267/api';
   getAllOrders() {
     return this.http.get<OrderModel[]>(`${this.baseUrl}/orders`);
   }
