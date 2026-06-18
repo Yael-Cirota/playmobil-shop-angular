@@ -12,6 +12,8 @@ Key capabilities include:
 - User account and order experience
 - Admin management sections
 - Custom photo book cover generation as an additional feature
+- AI shopping chat assistant
+- Semantic product search
 
 ## Custom Cover Feature
 
@@ -86,6 +88,7 @@ Architecture diagram:
 - npm 10+
 - Angular CLI 21+
 - Running backend API project (`Backend-for-playmobil-shop`)
+- Running Python AI service project (`ai_service`) for chat and semantic search
 
 ## Install Dependencies
 
@@ -104,6 +107,54 @@ https://localhost:44313/api
 If your backend runs on a different URL/port, update it in:
 
 `src/app/services/cover-service.ts`
+
+Other frontend services also call backend APIs at:
+
+- `http://localhost:5267/api`
+
+In particular:
+
+- `src/app/services/chat-service.ts` -> `POST /api/chat`
+- `src/app/services/search-service.ts` -> `POST /api/search`
+
+The backend chat/search endpoints rely on the local Python AI service running at:
+
+- `http://localhost:8010`
+
+If this service is down, chat/search requests from the frontend will fail.
+
+## Start Order (Important)
+
+Start services in this order:
+
+1. Python AI service (`ai_service`)
+
+```bash
+cd ../ai_service
+python -m uvicorn chat_service:app --reload --port 8010
+```
+
+2. ASP.NET backend (`Backend-for-playmobil-shop`)
+
+```bash
+cd ../Backend-for-playmobil-shop
+dotnet run --project WebApiShop
+```
+
+3. Angular frontend (`playmobil-shop-angular`)
+
+```bash
+cd ../playmobil-shop-angular
+ng serve
+```
+
+If Python exits or port `8010` is blocked, backend `api/chat` and `api/search` will not work.
+
+## Chat And Semantic Search Notes
+
+- Chat UI calls backend `POST /api/chat`, which forwards to Python `/chat`.
+- Product page semantic search calls backend `POST /api/search`, which forwards to Python `/search`.
+- Search in filters triggers semantic search and updates product cards with ranked results.
 
 ## Run The App
 
