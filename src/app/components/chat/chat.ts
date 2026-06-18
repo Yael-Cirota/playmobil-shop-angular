@@ -17,6 +17,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ChatService } from '../../services/chat-service';
+import { SearchService } from '../../services/search-service';
 import { HistoryItem, ProductCard } from '../../models/chat-models';
 
 interface DisplayMessage {
@@ -48,9 +49,11 @@ export class Chat implements AfterViewChecked {
   @ViewChild('messagesEl') messagesEl!: ElementRef<HTMLDivElement>;
 
   private chatService = inject(ChatService);
+  private searchService = inject(SearchService);
 
   messages = signal<DisplayMessage[]>([]);
   inputText = '';
+  searchResults: any[] = [];
   loading = signal(false);
   error = signal<string | null>(null);
 
@@ -90,6 +93,17 @@ export class Chat implements AfterViewChecked {
       error: () => {
         this.error.set('Something went wrong. Please try again.');
         this.loading.set(false);
+      },
+    });
+  }
+
+  search(query: string): void {
+    this.searchService.search(query).subscribe({
+      next: (res) => {
+        this.searchResults = res?.results ?? [];
+      },
+      error: () => {
+        this.searchResults = [];
       },
     });
   }

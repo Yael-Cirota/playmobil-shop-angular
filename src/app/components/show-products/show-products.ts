@@ -44,6 +44,18 @@ export class ShowProducts implements OnInit {
     this.loadProducts();
   }
 
+  onSemanticResults(products: ProductModel[] | null): void {
+    if (products === null) {
+      // search was cleared — reload with current filters
+      this.loadProducts();
+      return;
+    }
+    this.products = products;
+    this.loading = false;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+  }
+
   loadProducts(): void {
     this.loading = true;
     this.errorMessage = '';
